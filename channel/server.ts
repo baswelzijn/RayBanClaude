@@ -48,7 +48,6 @@ const PLATFORM = platform()
 const IS_WINDOWS = PLATFORM === 'win32'
 const IS_MAC = PLATFORM === 'darwin'
 const ENABLED = '1'
-const DISABLED = '0'
 
 /** Attachments Claude may send to the app (protection against file exfiltration). */
 const ATTACH_EXT = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.heic', '.pdf', '.txt', '.md', '.mp3', '.m4a', '.mp4'])
@@ -324,7 +323,7 @@ function cleanupOldFiles(): void {
 cleanupOldFiles()
 pruneHistory(HISTORY_DIR)
 setInterval(() => pruneHistory(HISTORY_DIR), C.MS_PER_HOUR).unref()
-setInterval(cleanupOldFiles, C.MS_PER_HOUR).unref()
+setInterval(cleanupOldFiles, C.MS_PER_MINUTE).unref()
 
 // ── ElevenLabs TTS (optional, paid – without a key the app speaks by itself, free of charge) ──
 async function generateTTS(text: string): Promise<string | undefined> {
@@ -645,7 +644,7 @@ function pendingMemoryBlock(): string {
 
 /** Record the conversation history on the PC (for the Claude app: brille_verlauf) */
 function saveHistory(speaker: 'du' | 'claude', text: string, note = ''): void {
-  if (process.env.RAYBANCLAUDE_VERLAUF === DISABLED) return // history disabled (.env)
+  if (process.env.RAYBANCLAUDE_VERLAUF !== ENABLED) return // off by default, opt in via .env
   try {
     appendHistory(HISTORY_DIR, speaker, text, note)
   } catch (e) {

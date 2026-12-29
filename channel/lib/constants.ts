@@ -46,8 +46,8 @@ const BASE64_GROUP_CHARS = 4
 export const MAX_IMAGE_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES / BASE64_GROUP_BYTES) * BASE64_GROUP_CHARS + BASE64_GROUP_CHARS
 
 // ── Times ─────────────────────────────────────────────────────────────────
-export const FILE_TTL_HOURS = 24
-export const FILE_TTL_MS = FILE_TTL_HOURS * MS_PER_HOUR
+const FILE_TTL_MINUTES = 10 // photos and audio are deleted soon after use
+export const FILE_TTL_MS = FILE_TTL_MINUTES * MS_PER_MINUTE
 export const AUTH_MAX_FAILS = 10
 export const AUTH_WINDOW_MINUTES = 15
 export const AUTH_WINDOW_MS = AUTH_WINDOW_MINUTES * MS_PER_MINUTE

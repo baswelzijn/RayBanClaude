@@ -30,16 +30,16 @@ struct SettingsView: View {
                 .hudSection()
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("Settings")
+            .navigationTitle("Instellingen")
             .hudList()
             .sheet(isPresented: $showRayBanInstructions) { RayBanInstructionsView() }
             .sheet(isPresented: $showAddCustomMode) { AddCustomModeView(modeManager: modeManager) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button("Klaar") { dismiss() }.fontWeight(.semibold)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(viewModel.isConnected ? "Reconnect" : "Connect") {
+                    Button(viewModel.isConnected ? "Opnieuw verbinden" : "Verbinden") {
                         Task { await viewModel.connect() }
                         dismiss()
                     }
@@ -61,7 +61,7 @@ struct SettingsView: View {
                     .foregroundStyle(statusColor)
                     .hudGlow(statusColor)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(viewModel.isConnected ? "Connected" : "Not connected")
+                    Text(viewModel.isConnected ? "Verbonden" : "Niet verbonden")
                         .font(.hudDisplay(15))
                         .textCase(.uppercase)
                         .foregroundStyle(Color.hudInk)
@@ -71,26 +71,26 @@ struct SettingsView: View {
             }
             .padding(.vertical, 4)
 
-            Picker("Connection type", selection: $viewModel.config.connectionMode) {
+            Picker("Soort verbinding", selection: $viewModel.config.connectionMode) {
                 ForEach(ConnectionMode.allCases) { Text($0.label).tag($0) }
             }
 
             if viewModel.config.connectionMode.usesPC {
-                LabeledContent("PC address") {
+                LabeledContent("Pc-adres") {
                     TextField("192.168.178.20", text: $viewModel.config.gatewayHost)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                 }
-                LabeledContent("Away (Tailscale)") {
-                    TextField("100.x.y.z – optional", text: $viewModel.config.remoteHost)
+                LabeledContent("Tailscale-adres") {
+                    TextField("100.x.y.z", text: $viewModel.config.remoteHost)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.URL)
                 }
-                LabeledContent("Port") {
+                LabeledContent("Poort") {
                     // Separate text state: the field used to jump straight back to 18790 when deleting
                     TextField("18790", text: $portText)
                         .multilineTextAlignment(.trailing)
@@ -100,7 +100,7 @@ struct SettingsView: View {
                         }
                 }
                 LabeledContent("Token") {
-                    SecureField("from the dashboard", text: $viewModel.config.channelToken)
+                    SecureField("uit het dashboard", text: $viewModel.config.channelToken)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -110,7 +110,7 @@ struct SettingsView: View {
                     testConnection()
                 } label: {
                     HStack {
-                        Label("Test connection", systemImage: "bolt.horizontal.circle")
+                        Label("Verbinding testen", systemImage: "bolt.horizontal.circle")
                         Spacer()
                         if isTesting {
                             ProgressView()
@@ -121,25 +121,25 @@ struct SettingsView: View {
                 }
             }
         } header: {
-            HUDLabel("Connection")
+            HUDLabel("Verbinding")
         } footer: {
             Text(connectionFooter)
         }
     }
 
     private var connectionDetail: String {
-        guard viewModel.isConnected else { return "Scan the QR code or enter the details" }
-        return viewModel.viaTailscale ? "Away via Tailscale – runs on your Claude subscription" : "PC reachable, token valid"
+        guard viewModel.isConnected else { return "Scan de QR-code of vul de gegevens in" }
+        return viewModel.viaTailscale ? "Versleuteld via Tailscale – op je Claude-abonnement" : "Versleuteld verbonden, sleutel klopt"
     }
 
     private var connectionFooter: String {
         switch viewModel.config.connectionMode {
         case .channel:
-            return "Easiest way: double-click start.cmd on the PC and scan the QR code in the dashboard with the iPhone camera. Free with your Claude subscription, all PC tools available. Away from home: install Tailscale (free) on the PC and iPhone and pair again – then the app reaches your PC at home over mobile data too, still on your subscription."
+            return "Dubbelklik op de pc op start.cmd en scan de QR-code in het dashboard met de iPhone-camera. Tailscale moet aanstaan op de pc en de iPhone: de app verbindt alleen versleuteld. Dit loopt via je Claude-abonnement."
         case .gateway:
-            return "Gateway mode: standalone server on the PC with an Anthropic API key (pay per request). The token is shown in the server window at startup."
+            return "Gateway: aparte server op de pc met een Anthropic API-sleutel (betalen per vraag)."
         case .direct:
-            return "No PC: the iPhone asks Claude directly over the internet (mobile data works too). Needs an API key, see below."
+            return "Zonder pc: de iPhone vraagt het direct aan Claude via internet. Hiervoor is een API-sleutel nodig, zie hieronder."
         }
     }
 
@@ -147,14 +147,14 @@ struct SettingsView: View {
 
     private var directSection: some View {
         Section {
-            LabeledContent("API key") {
+            LabeledContent("API-sleutel") {
                 SecureField("sk-ant-…", text: $viewModel.config.anthropicAPIKey)
                     .multilineTextAlignment(.trailing)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
             if !viewModel.config.anthropicAPIKey.isEmpty && !viewModel.config.hasDirectKey {
-                Label("This does not look like an Anthropic API key (starts with sk-ant-)", systemImage: "exclamationmark.triangle")
+                Label("Dit lijkt geen Anthropic API-sleutel (begint met sk-ant-)", systemImage: "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(Color.hudWarn)
             }
             Picker("Model", selection: $viewModel.config.directModel) {
@@ -167,16 +167,16 @@ struct SettingsView: View {
                 }
             }
             if viewModel.config.connectionMode.usesPC {
-                Toggle("Automatic when the PC is unreachable", isOn: $viewModel.config.directFallback)
+                Toggle("Automatisch als de pc onbereikbaar is", isOn: $viewModel.config.directFallback)
             }
-            Toggle("Web search (weather, opening hours …)", isOn: $viewModel.config.webSearchEnabled)
+            Toggle("Zoeken op internet (weer, openingstijden …)", isOn: $viewModel.config.webSearchEnabled)
             if let url = URL(string: "https://console.anthropic.com/settings/keys") {
-                Link(destination: url) { Label("Create an API key at Anthropic", systemImage: "key") }
+                Link(destination: url) { Label("API-sleutel maken bij Anthropic", systemImage: "key") }
             }
         } header: {
-            HUDLabel("No PC (on the go)")
+            HUDLabel("Zonder pc")
         } footer: {
-            Text("Costs per question – with Claude Opus 5.5 usually 1–3 cents, Sonnet about half, Haiku a fraction; each web search about 1 cent. Your Claude subscription does not apply here – on the go it only works through your subscription with Tailscale (see above). PC tools (email, files) are not available without the PC – timers, calls, navigation and photos are. The key is stored only in this iPhone's Keychain.")
+            Text("Kosten per vraag: met Opus meestal 1–3 cent, Sonnet ongeveer de helft. Je Claude-abonnement geldt hier niet. De sleutel staat alleen in de sleutelhanger van deze iPhone.")
         }
     }
 
@@ -188,15 +188,15 @@ struct SettingsView: View {
                 MemoryView(memory: viewModel.memory, enabled: $viewModel.config.memoryEnabled)
             } label: {
                 LabeledContent {
-                    Text(viewModel.config.memoryEnabled ? "\(viewModel.memory.items.count) entries" : "off")
+                    Text(viewModel.config.memoryEnabled ? "\(viewModel.memory.items.count) items" : "uit")
                 } label: {
-                    Label("What Claude knows about you", systemImage: "brain.head.profile")
+                    Label("Wat Claude over jou weet", systemImage: "brain.head.profile")
                 }
             }
         } header: {
-            HUDLabel("Memory")
+            HUDLabel("Geheugen")
         } footer: {
-            Text("\"Hey Claude, remember …\" – Claude keeps it, with or without the PC. Knowledge from your Claude chats comes in by pasting or directly through the Claude desktop app on the PC (\"Transfer what you know about me to the glasses\").")
+            Text("\"Bas, onthoud …\" – Claude bewaart het, met of zonder pc.")
         }
     }
 
@@ -223,12 +223,12 @@ struct SettingsView: View {
             Button {
                 showAddCustomMode = true
             } label: {
-                Label("Create custom mode", systemImage: "plus.circle.fill")
+                Label("Eigen stand maken", systemImage: "plus.circle.fill")
             }
         } header: {
-            HUDLabel("Expert modes")
+            HUDLabel("Standen")
         } footer: {
-            Text("Modes give Claude expertise and an answer style. Active mode: \(modeManager.activeMode.name). Swipe left to delete custom modes.")
+            Text("Een stand geeft Claude een vakgebied en stijl. Nu actief: \(modeManager.activeMode.name). Veeg naar links om eigen standen te wissen.")
         }
     }
 
@@ -244,17 +244,17 @@ struct SettingsView: View {
             LabeledContent("Status", value: viewModel.frameSourceStatus.label)
 
             VStack(alignment: .leading) {
-                LabeledContent("Send image to Claude every", value: String(format: "%.1f s", viewModel.config.videoFrameInterval))
+                LabeledContent("Beeld naar Claude sturen elke", value: String(format: "%.1f s", viewModel.config.videoFrameInterval))
                 Slider(value: $viewModel.config.videoFrameInterval, in: 0.5...5.0, step: 0.5)
             }
             VStack(alignment: .leading) {
-                LabeledContent("JPEG quality", value: "\(Int(viewModel.config.videoJPEGQuality * 100)) %")
+                LabeledContent("Fotokwaliteit", value: "\(Int(viewModel.config.videoJPEGQuality * 100)) %")
                 Slider(value: $viewModel.config.videoJPEGQuality, in: 0.3...1.0, step: 0.05)
             }
         } header: {
             HUDLabel("Camera")
         } footer: {
-            Text("With every question the current image goes to Claude. Higher quality helps with reading text but uses more data.")
+            Text("Bij elke vraag gaat het huidige beeld naar Claude. Hogere kwaliteit helpt bij tekst lezen, maar kost meer data.")
         }
     }
 
@@ -275,41 +275,41 @@ struct SettingsView: View {
                     Label("\(battery) %", systemImage: batteryIcon(battery)).font(.caption)
                 }
             }
-            LabeledContent("Registration", value: rayBanManager.registrationLabel)
-            LabeledContent("Microphone & voice", value: AudioSessionManager.shared.currentRouteLabel)
+            LabeledContent("Registratie", value: rayBanManager.registrationLabel)
+            LabeledContent("Microfoon en stem", value: AudioSessionManager.shared.currentRouteLabel)
             if let open = rayBanManager.hingesOpen {
-                LabeledContent("Temples", value: open ? "open" : "closed")
+                LabeledContent("Pootjes", value: open ? "open" : "dicht")
             }
             if let hint = rayBanManager.updateHint {
                 Label(hint, systemImage: "arrow.down.circle").font(.caption).foregroundStyle(Color.hudWarn)
             }
-            Toggle("Gestures (experimental)", isOn: $viewModel.config.glassesGestures)
+            Toggle("Gebaren (experimenteel)", isOn: $viewModel.config.glassesGestures)
             if viewModel.config.glassesGestures, rayBanManager.isRegistered {
-                LabeledContent("Gestures", value: rayBanManager.gesturesActive ? "active" : "not active")
+                LabeledContent("Gebaren", value: rayBanManager.gesturesActive ? "actief" : "niet actief")
                 if let hint = rayBanManager.gestureHint {
                     Label(hint, systemImage: "hand.tap").font(.caption).foregroundStyle(Color.hudWarn)
                 }
             }
             if rayBanManager.isRegistered {
-                Button("Unregister glasses", role: .destructive) {
+                Button("Bril ontkoppelen", role: .destructive) {
                     Task { await rayBanManager.unregister() }
                 }
             } else {
                 Button {
                     Task { await viewModel.connectGlasses() }
                 } label: {
-                    Label("Connect glasses via Meta AI", systemImage: "link.circle.fill")
+                    Label("Bril koppelen via Meta AI", systemImage: "link.circle.fill")
                 }
             }
             Button {
                 showRayBanInstructions = true
             } label: {
-                Label("Ray-Ban Meta Gen 2 guide", systemImage: "book.closed.fill")
+                Label("Uitleg Ray-Ban Meta", systemImage: "book.closed.fill")
             }
         } header: {
             HUDLabel("Ray-Ban Meta")
         } footer: {
-            Text("Register once: the Meta AI app opens for confirmation. After that the glasses always take priority – camera, microphone and speakers of the Ray-Ban Meta first, the iPhone only as a fallback. The glasses' camera only turns on for a photo when you ask something that needs an image. Gestures (experimental, off by default, not yet tested on real glasses): double-tap the touchpad – Claude listens immediately; short press of the capture button – Claude describes what you see. For this the connection to the glasses stays open.")
+            Text("Eén keer koppelen: de Meta AI-app opent voor je bevestiging. Daarna heeft de bril voorrang en is de iPhone de reserve. De camera van de bril gaat alleen aan als je vraag een foto nodig heeft. Gebaren zijn experimenteel en staan standaard uit.")
         }
     }
 
@@ -327,40 +327,40 @@ struct SettingsView: View {
 
     private var voiceSection: some View {
         Section {
-            Picker("Language", selection: $viewModel.config.speechLanguage) {
+            Picker("Taal", selection: $viewModel.config.speechLanguage) {
                 ForEach(ClaudeConfig.supportedLanguages, id: \.code) { Text($0.name).tag($0.code) }
             }
             VStack(alignment: .leading) {
-                LabeledContent("Send after speech pause", value: String(format: "%.1f s", viewModel.config.speechPauseThreshold))
+                LabeledContent("Versturen na stilte van", value: String(format: "%.1f s", viewModel.config.speechPauseThreshold))
                 Slider(value: $viewModel.config.speechPauseThreshold, in: 0.5...3.0, step: 0.25)
             }
-            Toggle("Wake word \"Hey Claude\" / \"Claudi\"", isOn: $viewModel.config.wakeWordEnabled)
-            Toggle("Keep listening briefly after the answer", isOn: $viewModel.config.autoListen)
-            Toggle("Keep listening when the iPhone is locked", isOn: $viewModel.config.listenWhenLocked)
-            Toggle("Keep display on while the app is open", isOn: $viewModel.config.keepScreenOn)
+            Toggle("Reageer op \"Bas\"", isOn: $viewModel.config.wakeWordEnabled)
+            Toggle("Na het antwoord nog even luisteren", isOn: $viewModel.config.autoListen)
+            Toggle("Blijf luisteren als de iPhone vergrendeld is", isOn: $viewModel.config.listenWhenLocked)
+            Toggle("Scherm aan houden als de app open is", isOn: $viewModel.config.keepScreenOn)
 
             if viewModel.config.connectionMode != .channel {
-                LabeledContent("ElevenLabs key") {
-                    SecureField("optional", text: $viewModel.config.elevenLabsAPIKey)
+                LabeledContent("ElevenLabs-sleutel") {
+                    SecureField("optioneel", text: $viewModel.config.elevenLabsAPIKey)
                         .multilineTextAlignment(.trailing)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
                 if !viewModel.config.elevenLabsAPIKey.isEmpty {
-                    Picker("Voice", selection: $viewModel.config.elevenLabsVoiceId) {
+                    Picker("Stem", selection: $viewModel.config.elevenLabsVoiceId) {
                         ForEach(ElevenLabsVoice.allVoices) { Text("\($0.name) – \($0.description)").tag($0.id) }
                     }
                 }
             }
         } header: {
-            HUDLabel("Language & Voice")
+            HUDLabel("Taal en stem")
         } footer: {
             Text((viewModel.config.wakeWordEnabled
-                  ? "With the wake word the app listens hands-free – like Meta AI, even with the iPhone locked in your pocket (the orange microphone dot then appears at the top right). Say \"Hey Claude\" or \"Claudi\" and then your question. Recognition runs only on the iPhone. "
+                  ? "De app luistert handsfree, ook als de iPhone vergrendeld is (je ziet dan het oranje microfoonpuntje). Zeg \"Bas\" of \"Hey Bas\" en stel je vraag. "
                   : "")
                  + (viewModel.config.connectionMode == .channel
-                 ? "The default is the free iPhone voice. You set an ElevenLabs voice in the PC dashboard. Tip: under iOS Settings → Accessibility → Spoken Content → Voices, download a \"Premium\" voice – it sounds much more natural."
-                 : "Without an ElevenLabs key the free iPhone voice is used."))
+                 ? "Standaard hoor je de gratis iPhone-stem. Tip: download bij iOS-instellingen → Toegankelijkheid → Gesproken materiaal → Stemmen een betere Nederlandse stem."
+                 : "Zonder ElevenLabs-sleutel hoor je de gratis iPhone-stem."))
         }
     }
 
@@ -368,14 +368,14 @@ struct SettingsView: View {
 
     private var aboutSection: some View {
         Section {
-            LabeledContent("Version", value: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–") (build \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"))")
-            if let url = URL(string: "https://github.com/MoinMornhart/RayBanClaude") {
-                Link(destination: url) { Label("Project on GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
+            LabeledContent("Versie", value: "\(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–") (build \(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"))")
+            if let url = URL(string: "https://github.com/baswelzijn/RayBanClaude") {
+                Link(destination: url) { Label("Project op GitHub", systemImage: "chevron.left.forwardslash.chevron.right") }
             }
         } header: {
-            HUDLabel("About RayBan Claude")
+            HUDLabel("Over RayBan Claude")
         } footer: {
-            Text("Open source (MIT), fork of visionclaude. Unofficial project – not affiliated with Meta, Ray-Ban/EssilorLuxottica or Anthropic.")
+            Text("Open source (MIT), afgeleid van visionclaude. Onofficieel project, niet verbonden aan Meta, Ray-Ban/EssilorLuxottica of Anthropic.")
         }
     }
 
@@ -385,7 +385,7 @@ struct SettingsView: View {
         Task {
             do {
                 try await viewModel.bridge.checkAuthorized()
-                testResult = (true, "OK – token valid")
+                testResult = (true, "OK – sleutel klopt")
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
             } catch {
                 testResult = (false, error.localizedDescription)
@@ -423,10 +423,10 @@ struct AddCustomModeView: View {
         NavigationStack {
             Form {
                 Group {
-                    Section(hud: "Name") {
-                        TextField("e.g. Chef, Gardener, Tutor", text: $name)
+                    Section(hud: "Naam") {
+                        TextField("bijv. Kok, Tuinman, Leraar", text: $name)
                     }
-                    Section(hud: "Icon") {
+                    Section(hud: "Pictogram") {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8), spacing: 8) {
                             ForEach(iconOptions, id: \.self) { icon in
                                 let isSelected = selectedIcon == icon
@@ -443,7 +443,7 @@ struct AddCustomModeView: View {
                             }
                         }
                     }
-                    Section(hud: "Color") {
+                    Section(hud: "Kleur") {
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 8) {
                             ForEach(colorOptions, id: \.self) { hex in
                                 Button { selectedColor = hex } label: {
@@ -461,25 +461,25 @@ struct AddCustomModeView: View {
                             .frame(minHeight: 110)
                             .scrollContentBackground(.hidden)
                     } header: {
-                        HUDLabel("Instructions for Claude")
+                        HUDLabel("Instructies voor Claude")
                     } footer: {
-                        Text("Describe the field of expertise and answer style, e.g. \"You are a chef. Identify ingredients and suggest quick dishes.\"")
+                        Text("Beschrijf het vakgebied en de stijl, bijv. \"Je bent een kok. Herken ingrediënten en stel snelle gerechten voor.\"")
                     }
                     Section {
-                        TextField("What is this?, How do I cook this?", text: $quickActionsText)
+                        TextField("Wat is dit?, Hoe maak ik dit klaar?", text: $quickActionsText)
                     } header: {
-                        HUDLabel("Quick commands (comma-separated)")
+                        HUDLabel("Snelle vragen (met komma's ertussen)")
                     }
                 }
                 .hudSection()
             }
             .hudList()
-            .navigationTitle("New mode")
+            .navigationTitle("Nieuwe stand")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Annuleren") { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { save() }
+                    Button("Bewaren") { save() }
                         .fontWeight(.semibold)
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty
                                   || systemPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -513,44 +513,44 @@ struct RayBanInstructionsView: View {
         NavigationStack {
             List {
                 Group {
-                    Section(hud: "Requirements") {
-                        Text("Ray-Ban Meta (Gen 2 or Gen 1), Oakley Meta or Meta Ray-Ban Display")
-                        Text("Meta AI app (version 290 or later) – glasses paired there")
-                        Text("Current glasses firmware (V128 or later) – the Meta AI app prompts for updates")
-                        linkRow("Get the Meta AI app", "https://apps.apple.com/app/meta-ai/id1662457680")
+                    Section(hud: "Dit heb je nodig") {
+                        Text("Ray-Ban Meta (Gen 1 of Gen 2), Oakley Meta of Meta Ray-Ban Display")
+                        Text("Meta AI-app (versie 290 of nieuwer), met de bril gekoppeld")
+                        Text("Nieuwste brilsoftware (V128 of nieuwer) – de Meta AI-app meldt updates")
+                        linkRow("Meta AI-app downloaden", "https://apps.apple.com/app/meta-ai/id1662457680")
                     }
-                    Section(hud: "1 · Turn on developer mode") {
-                        step(1, "Meta AI app → Settings → your glasses → Developer mode → on")
-                        step(2, "Restart the glasses: hold the button for 15 seconds, then press briefly")
-                        Text("Developer mode can switch itself off after firmware updates – if so, turn it on again.")
+                    Section(hud: "1 · Developer Mode aanzetten") {
+                        step(1, "Meta AI-app → Settings → App Info → tik 5 keer op het versienummer → Developer Mode aan")
+                        step(2, "Zet de bril uit en weer aan")
+                        Text("Developer Mode kan na een update uitgaan. Zet het dan opnieuw aan.")
                             .font(.caption).foregroundStyle(Color.hudMuted)
                     }
-                    Section(hud: "2 · Connect in RayBan Claude") {
-                        step(3, "Settings → \"Connect glasses via Meta AI\"")
-                        step(4, "In the Meta AI app tap \"Allow\" – you will land back here")
-                        step(5, "Switch to \"Glasses\" at the bottom right and confirm the camera permission")
+                    Section(hud: "2 · Koppelen in RayBan Claude") {
+                        step(3, "Instellingen → \"Bril koppelen via Meta AI\"")
+                        step(4, "Tik in de Meta AI-app op toestaan – je komt hier terug")
+                        step(5, "Kies rechtsonder \"Bril\" en geef toestemming voor de camera")
                     }
-                    Section(hud: "Tips for Gen 2") {
-                        Text("Unfold the temples – the stream stops when they are closed (it restarts automatically when you open them).")
-                        Text("One tap on the touchpad pauses the connection, another resumes it.")
-                        Text("With gestures turned on (Settings → Ray-Ban Meta): double-tap the touchpad – Claude listens immediately, no \"Hey Claude\" needed. Short press of the capture button – photo, and Claude tells you what you see.")
-                        Text("While gestures are on, tap-and-hold ends the connection (the app reconnects after a few seconds), and swiping on the temple may not change the volume – adjust it on the iPhone or turn the gestures off.")
-                        Text("Claude can take a sharp photo with the glasses on its own, e.g. to read text.")
-                        Text("Below 10 % battery the glasses refuse the camera stream.")
+                    Section(hud: "Tips") {
+                        Text("Klap de pootjes open – dicht stopt het beeld.")
+                        Text("Eén tik op het touchpad pauzeert de verbinding, nog een tik hervat die.")
+                        Text("Met gebaren aan: dubbeltik op het touchpad en Claude luistert direct. Kort op de fotoknop: foto, en Claude vertelt wat je ziet.")
+                        Text("Met gebaren aan kan vegen op het pootje het volume soms niet aanpassen.")
+                        Text("Claude kan zelf een scherpe foto maken, bijvoorbeeld om tekst te lezen.")
+                        Text("Onder 10% batterij weigert de bril de camera.")
                     }
-                    Section(hud: "Problems?") {
-                        Text("No glasses found: switched on, temples open, connected in the Meta AI app?")
-                        Text("\"Device not available\": switch the glasses off and on, then connect again.")
+                    Section(hud: "Problemen?") {
+                        Text("Geen bril gevonden: staat hij aan, zijn de pootjes open en is hij verbonden in de Meta AI-app?")
+                        Text("\"Device not available\": zet de bril uit en aan en verbind opnieuw.")
                         linkRow("Meta Wearables docs", "https://wearables.developer.meta.com/docs/develop/")
                     }
                 }
                 .hudSection()
             }
             .hudList()
-            .navigationTitle("Set up Ray-Ban Meta")
+            .navigationTitle("Ray-Ban Meta instellen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() }.fontWeight(.semibold) }
+                ToolbarItem(placement: .topBarTrailing) { Button("Klaar") { dismiss() }.fontWeight(.semibold) }
             }
         }
     }

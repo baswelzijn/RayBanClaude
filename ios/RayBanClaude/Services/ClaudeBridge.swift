@@ -151,11 +151,11 @@ final class ClaudeBridge: NSObject, ObservableObject {
         if hostQueue.isEmpty { hostQueue = candidateHosts }
         activeHost = hostQueue.removeFirst()
         guard let wsURL = activeConfig.wsURL else {
-            state = .failed("No encrypted (Tailscale) PC address – scan the QR code in the dashboard")
+            state = .failed("Geen versleuteld Tailscale-adres – scan de QR-code in het dashboard")
             return
         }
         guard !config.channelToken.isEmpty else {
-            state = .failed("Token missing – scan the QR code in the dashboard")
+            state = .failed("Sleutel ontbreekt – scan de QR-code in het dashboard")
             return
         }
         closeSocket()
@@ -312,16 +312,16 @@ final class ClaudeBridge: NSObject, ObservableObject {
         }
         hostQueue.removeAll()
         isRemote = false
-        state = .failed(wasConnecting ? unreachableMessage : "Connection to the PC lost")
+        state = .failed(wasConnecting ? unreachableMessage : "Verbinding met de pc verbroken")
         onDisconnected?()
         scheduleReconnect()
     }
 
     private var unreachableMessage: String {
-        if config.hasRemoteHost { return "PC not reachable – is it running, and is Tailscale on on the iPhone?" }
+        if config.hasRemoteHost { return "Pc onbereikbaar – staat hij aan, en staat Tailscale aan op je iPhone?" }
         return onLocalNetwork
-            ? "PC not reachable – is Claude Code running with the channel?"
-            : "On the go without Tailscale the PC is not reachable – see Settings"
+            ? "Pc onbereikbaar – draait start.cmd, en staat Tailscale aan op beide apparaten?"
+            : "Zet Tailscale aan op je iPhone om de pc te bereiken"
     }
 
     /// Exponential backoff; the counter used to be reset on every attempt
@@ -529,11 +529,11 @@ enum BridgeError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: return "Not connected to the PC"
-        case .notConfigured: return "No encrypted (Tailscale) PC address – scan the QR code in the dashboard"
-        case .http(401): return "Wrong token – rescan the QR code in the dashboard"
-        case .http(429): return "Too many failed attempts – wait 15 minutes"
-        case .http(503): return "Claude is currently overloaded – try again in a moment"
+        case .notConnected: return "Niet verbonden met de pc"
+        case .notConfigured: return "Geen versleuteld Tailscale-adres – scan de QR-code in het dashboard"
+        case .http(401): return "Sleutel klopt niet – scan de QR-code opnieuw"
+        case .http(429): return "Te vaak mislukt – wacht 15 minuten"
+        case .http(503): return "Claude is nu overbelast – probeer het zo weer"
         case .http(let code): return "PC responded with error \(code)"
         }
     }

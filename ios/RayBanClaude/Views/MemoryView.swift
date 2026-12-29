@@ -14,9 +14,9 @@ struct MemoryView: View {
         List {
             Group {
                 Section {
-                    Toggle("Claude remembers things about you", isOn: $enabled)
+                    Toggle("Claude onthoudt dingen over jou", isOn: $enabled)
                 } footer: {
-                    Text("Say something like \"Hey Claude, remember that my daughter's name is Mia\" – or Claude will note on its own what is important long-term. \"Forget about …\" removes it again. The list is stored only on this iPhone and is sent to Claude at the start of every conversation.")
+                    Text("Zeg bijvoorbeeld \"Bas, onthoud dat ik mijn koffie zonder suiker drink\". Claude noteert ook zelf wat op lange termijn belangrijk is. \"Vergeet …\" haalt het weer weg. De lijst staat op deze iPhone en gaat bij elk gesprek naar Claude.")
                 }
 
                 if enabled {
@@ -24,20 +24,20 @@ struct MemoryView: View {
                         Button {
                             showImport = true
                         } label: {
-                            Label("Import from the Claude app", systemImage: "square.and.arrow.down.on.square")
+                            Label("Importeren uit de Claude-app", systemImage: "square.and.arrow.down.on.square")
                         }
                         HStack {
-                            TextField("Add your own, e.g. \"Drinks espresso without sugar\"", text: $newFact)
+                            TextField("Zelf toevoegen, bijv. \"Drinkt espresso zonder suiker\"", text: $newFact)
                                 .submitLabel(.done)
                                 .onSubmit(addFact)
-                            Button("Remember", action: addFact)
+                            Button("Onthoud", action: addFact)
                                 .disabled(MemoryStore.clean(newFact).isEmpty)
                         }
                     }
 
                     Section {
                         if memory.items.isEmpty {
-                            Text("Nothing remembered yet.").foregroundStyle(Color.hudMuted)
+                            Text("Nog niets onthouden.").foregroundStyle(Color.hudMuted)
                         }
                         ForEach(memory.items.reversed()) { item in
                             VStack(alignment: .leading, spacing: 2) {
@@ -52,26 +52,26 @@ struct MemoryView: View {
                             memory.remove(at: IndexSet(offsets.map { count - 1 - $0 }))
                         }
                     } header: {
-                        HUDLabel("Remembered (\(memory.items.count))")
+                        HUDLabel("Onthouden (\(memory.items.count))")
                     } footer: {
-                        Text("Swipe left to delete.")
+                        Text("Veeg naar links om te wissen.")
                     }
 
                     if !memory.items.isEmpty {
                         Section {
-                            Button("Forget everything", role: .destructive) { confirmClear = true }
+                            Button("Alles vergeten", role: .destructive) { confirmClear = true }
                         }
                     }
                 }
             }
             .hudSection()
         }
-        .navigationTitle("Memory")
+        .navigationTitle("Geheugen")
         .hudList()
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showImport) { MemoryImportView(memory: memory) }
-        .confirmationDialog("Really delete all \(memory.items.count) entries?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Forget everything", role: .destructive) { memory.clear() }
+        .confirmationDialog("Echt alle \(memory.items.count) items wissen?", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("Alles vergeten", role: .destructive) { memory.clear() }
         }
     }
 
@@ -91,13 +91,13 @@ struct MemoryImportView: View {
     @State private var text = ""
     @State private var copied = false
 
-    static let prompt = "Summarize in short bullet points what you permanently know about me from our previous chats: names, family, job, preferences, plans, important appointments. One line per point, no introduction."
+    static let prompt = "Vat in korte punten samen wat je blijvend over mij weet uit onze eerdere chats: namen, familie, werk, voorkeuren, plannen en belangrijke afspraken. Eén regel per punt, zonder inleiding."
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    step(1, "Open the Claude app (or claude.ai) and send Claude this question:")
+                    step(1, "Open de Claude-app (of claude.ai) en stuur Claude deze vraag:")
                     Text(Self.prompt)
                         .font(.callout)
                         .padding(10)
@@ -109,13 +109,13 @@ struct MemoryImportView: View {
                         UIPasteboard.general.string = Self.prompt
                         copied = true
                     } label: {
-                        Label(copied ? "Copied ✓" : "Copy question", systemImage: "doc.on.doc")
+                        Label(copied ? "Gekopieerd ✓" : "Vraag kopiëren", systemImage: "doc.on.doc")
                     }
-                    step(2, "Copy Claude's answer and paste it below.")
+                    step(2, "Kopieer het antwoord van Claude en plak het hieronder.")
                 } header: {
-                    HUDLabel("How it works")
+                    HUDLabel("Zo werkt het")
                 } footer: {
-                    Text("Even easier on the PC: the Claude desktop app is linked with RayBan Claude. Just say \"Transfer what you know about me to the glasses\" there – Claude writes it straight here.")
+                    Text("Op de pc gaat het makkelijker als je de Claude-app hebt gekoppeld. Zeg daar: \"Zet wat je over mij weet over naar de bril\".")
                 }
                 .hudSection()
 
@@ -128,19 +128,19 @@ struct MemoryImportView: View {
                         if let pasted = strings.first { text = pasted }
                     }
                 } header: {
-                    HUDLabel("Claude's answer")
+                    HUDLabel("Antwoord van Claude")
                 } footer: {
-                    Text("Each line becomes an entry. Skim through and delete anything Claude shouldn't know – everything stays only on this iPhone.")
+                    Text("Elke regel wordt een item. Lees alles na en wis wat Claude niet hoeft te weten.")
                 }
                 .hudSection()
             }
             .hudList()
-            .navigationTitle("From the Claude app")
+            .navigationTitle("Uit de Claude-app")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Annuleren") { dismiss() } }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Import") {
+                    Button("Importeren") {
                         _ = memory.importLines(text)
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                         dismiss()

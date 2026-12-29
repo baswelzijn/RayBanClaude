@@ -5,12 +5,12 @@ import UIKit
 import MWDATCore
 
 enum SessionState: String {
-    case disconnected = "Disconnected"
-    case idle = "Ready"
-    case standby = "Say \"Hey Claude\""
-    case listening = "Listening"
-    case thinking = "Thinking"
-    case speaking = "Speaking"
+    case disconnected = "Niet verbonden"
+    case idle = "Klaar"
+    case standby = "Zeg \"Bas\""
+    case listening = "Luistert"
+    case thinking = "Denkt na"
+    case speaking = "Praat"
 }
 
 /// Which route a question is currently taking to Claude
@@ -82,14 +82,14 @@ final class SessionViewModel: ObservableObject {
 
     /// Without a delivery confirmation, a message counts as lost after this time
     private let ackTimeout: UInt64 = 10_000_000_000
-    /// Without a reply from Claude, "Thinking" ends after this time
+    /// Without a reply from Claude, "Denkt na" ends after this time
     private let replyTimeout: UInt64 = 180_000_000_000
     /// After a reply, wait this long for a follow-up, then go back to the wake word
     private let followUpTimeout: TimeInterval = 8
     /// After the double tap, wait this long for the question (as after "Hey Claude")
     private let gestureListenTimeout: TimeInterval = 7
     /// Question for the capture button – `VisionIntent` recognizes from it that a photo is needed
-    static let gesturePhotoQuestion = "What do you see?"
+    static let gesturePhotoQuestion = "Wat zie je?"
 
     init(config: ClaudeConfig = ClaudeConfig.load()) {
         self.config = config
@@ -225,7 +225,7 @@ final class SessionViewModel: ObservableObject {
             errorMessage = nil
         case .failed(let message):
             if route == .direct {
-                notice = "PC unreachable – asking directly"
+                notice = "Pc onbereikbaar – vraag gaat direct naar Claude"
             } else {
                 errorMessage = message
             }
@@ -315,7 +315,7 @@ final class SessionViewModel: ObservableObject {
         }
         phoneActions.onTimerFired = { [weak self] timer in
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
-            let text = timer.isAlarm ? "Alarm: \(timer.label)." : "Your timer \(timer.label) has finished."
+            let text = timer.isAlarm ? "Wekker: \(timer.label)." : "Je timer \(timer.label) is klaar."
             self?.transcript.append(TranscriptMessage(role: .system, text: "⏱ \(text)"))
             self?.speak(text, audioPath: nil)
         }
@@ -331,7 +331,7 @@ final class SessionViewModel: ObservableObject {
     /// Can a question be asked right now (PC or direct)?
     var canTalk: Bool { route != .none }
 
-    /// Resting state without active recording: with wake word "Say Hey Claude", otherwise "Ready"
+    /// Resting state without active recording: with wake word "Say Hey Claude", otherwise "Klaar"
     private var restingState: SessionState {
         guard canTalk else { return .disconnected }
         return config.wakeWordEnabled ? .standby : .idle
@@ -379,7 +379,7 @@ final class SessionViewModel: ObservableObject {
             if config.baseURL != nil, !config.channelToken.isEmpty {
                 await bridge.connect()
             } else if !config.hasDirectKey {
-                errorMessage = "Not paired yet – scan the QR code in the PC dashboard or set up \"No PC\" in Settings"
+                errorMessage = "Nog niet gekoppeld – scan de QR-code in het dashboard of stel \"Zonder pc\" in bij Instellingen"
             }
         }
         if route == .direct { activateDirect() }
@@ -413,7 +413,7 @@ final class SessionViewModel: ObservableObject {
         guard URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
             .contains(where: { $0.name == "metaWearablesAction" }) == true else {
             if url.host == PairingRequest.urlHost {
-                errorMessage = "Invalid pairing code – generate a new one in the dashboard"
+                errorMessage = "Ongeldige koppelcode – maak een nieuwe in het dashboard"
             }
             return
         }
@@ -421,7 +421,7 @@ final class SessionViewModel: ObservableObject {
             do {
                 _ = try await Wearables.shared.handleUrl(url)
             } catch {
-                errorMessage = "Meta AI callback failed: \(error.localizedDescription)"
+                errorMessage = "Koppelen via Meta AI mislukt: \(error.localizedDescription)"
             }
         }
     }
@@ -437,8 +437,8 @@ final class SessionViewModel: ObservableObject {
         updated.connectionMode = .channel
         config = updated
         notice = pairing.remote == nil
-            ? "Paired with \(pairing.host)"
-            : "Paired – via Wi-Fi at home, via Tailscale when away"
+            ? "Gekoppeld met \(pairing.host)"
+            : "Gekoppeld – versleuteld via Tailscale"
         Task { await connect() }
     }
 
@@ -478,7 +478,7 @@ final class SessionViewModel: ObservableObject {
 
     private func handleDetectedCode(_ code: DetectedCode) {
         if modeManager.activeMode.id == VisionMode.qrScanner.id {
-            Task { await sendText("I scanned a \(code.typeLabel) code: \(code.value). What is this?") }
+            Task { await sendText("Ik heb een \(code.typeLabel)-code gescand: \(code.value). Wat is dit?") }
             return
         }
         codeToast = code
@@ -489,13 +489,13 @@ final class SessionViewModel: ObservableObject {
 
     func sendCodeToChat(_ code: DetectedCode) {
         codeToast = nil
-        Task { await sendText("I scanned a \(code.typeLabel) code: \(code.value). What is this?") }
+        Task { await sendText("Ik heb een \(code.typeLabel)-code gescand: \(code.value). Wat is dit?") }
     }
 
     func copyCodeToClipboard(_ code: DetectedCode) {
         UIPasteboard.general.string = code.value
         codeToast = nil
-        notice = "Copied"
+        notice = "Gekopieerd"
     }
 
     // MARK: - Speech
@@ -532,11 +532,11 @@ final class SessionViewModel: ObservableObject {
     // MARK: - Glasses gestures
 
     /// Like Meta AI: double tap → listen immediately (no wake word, even in the middle of an answer),
-    /// capture button → photo and "What do you see?", back → cancel.
+    /// capture button → photo and "Wat zie je?", back → cancel.
     private func handleGlassesGesture(_ gesture: GlassesGesture) {
         guard activeFrameSource == .rayBan else { return }
         guard canTalk else {
-            notice = "Not connected – pair with the PC or set up \"No PC\""
+            notice = "Niet verbonden – koppel met de pc of stel \"Zonder pc\" in"
             return
         }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -575,14 +575,14 @@ final class SessionViewModel: ObservableObject {
             return
         }
         guard !isProcessing else {
-            notice = "Claude is still answering – wait a moment"
+            notice = "Claude is nog bezig – wacht even"
             goIdle()
             return
         }
         // This used to be "guard isConnected" – that completely blocked the no-PC (direct) route
         let currentRoute = route
         guard currentRoute != .none else {
-            errorMessage = "Not connected – pair with the PC or set up \"No PC\""
+            errorMessage = "Niet verbonden – koppel met de pc of stel \"Zonder pc\" in"
             return
         }
 
@@ -621,8 +621,8 @@ final class SessionViewModel: ObservableObject {
         let photo = await takePhoto()
         if photo == nil {
             notice = activeFrameSource == .rayBan
-                ? "Glasses could not take a photo – asking without an image"
-                : "No camera image – asking without an image"
+                ? "De bril kon geen foto maken – vraag zonder beeld"
+                : "Geen camerabeeld – vraag zonder beeld"
         }
         return photo
     }
@@ -632,12 +632,12 @@ final class SessionViewModel: ObservableObject {
     private func takePhoto() async -> Data? {
         var captured = await activeSource.capturePhoto()
         if captured == nil, activeFrameSource == .rayBan, let fallback = await iPhoneFallbackPhoto() {
-            notice = "Glasses not ready – photo with the iPhone camera"
+            notice = "Bril niet klaar – foto met de iPhone-camera"
             captured = fallback
         }
         guard let photo = captured else { return nil }
         lastPhoto = (photo, Date())
-        transcript.append(TranscriptMessage(role: .system, text: "📸 Photo sent to Claude"))
+        transcript.append(TranscriptMessage(role: .system, text: "📸 Foto naar Claude gestuurd"))
         return photo
     }
 
@@ -705,13 +705,13 @@ final class SessionViewModel: ObservableObject {
                 return DirectClaudeClient.ToolOutput(text: "Nothing saved (empty or memory off)", isError: true)
             }
             directClient.acknowledgeMemory(memory.texts)
-            transcript.append(TranscriptMessage(role: .system, text: "🧠 Remembered: \(saved)"))
+            transcript.append(TranscriptMessage(role: .system, text: "🧠 Onthouden: \(saved)"))
             return DirectClaudeClient.ToolOutput(text: "Remembered – \(memory.items.count) entries in memory.")
         case "forget":
             let removed = memory.forget(matching: input["fact"] as? String ?? "")
             guard !removed.isEmpty else { return DirectClaudeClient.ToolOutput(text: "Nothing is saved about that.") }
             directClient.acknowledgeMemory(memory.texts)
-            transcript.append(TranscriptMessage(role: .system, text: "🧠 Forgotten: \(removed.joined(separator: ", "))"))
+            transcript.append(TranscriptMessage(role: .system, text: "🧠 Vergeten: \(removed.joined(separator: ", "))"))
             return DirectClaudeClient.ToolOutput(text: "Deleted: \(removed.joined(separator: " | "))")
         default:
             return DirectClaudeClient.ToolOutput(text: "Unknown tool \(name)", isError: true)
@@ -774,7 +774,7 @@ final class SessionViewModel: ObservableObject {
         if state == .thinking { state = restingState }
     }
 
-    /// The app used to get stuck on "Thinking" forever without a reply.
+    /// The app used to get stuck on "Denkt na" forever without a reply.
     private func armWatchdog(replyTimeout: Bool) {
         watchdog?.cancel()
         let delay = replyTimeout ? self.replyTimeout : ackTimeout
@@ -782,8 +782,8 @@ final class SessionViewModel: ObservableObject {
             try? await Task.sleep(nanoseconds: delay)
             guard !Task.isCancelled, let self, self.isProcessing else { return }
             self.errorMessage = replyTimeout
-                ? "No reply from Claude – is Claude Code still running? Check the terminal for approvals."
-                : "Message did not arrive – is Claude Code running with the channel?"
+                ? "Geen antwoord van Claude – draait Claude Code nog? Kijk op de pc of er een toestemming openstaat."
+                : "Bericht niet aangekomen – draait Claude Code op de pc?"
             self.finishProcessing()
         }
     }
@@ -791,10 +791,10 @@ final class SessionViewModel: ObservableObject {
     // MARK: - Photo on request (tool request_photo)
 
     private func handleCaptureRequest(id: String, reason: String?) async {
-        notice = "📸 Claude is taking a photo" + (reason.map { ": \($0)" } ?? "")
+        notice = "📸 Claude maakt een foto" + (reason.map { ": \($0)" } ?? "")
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         let photo = await takePhoto()
-        if photo == nil { notice = "Photo not possible – glasses ready?" }
+        if photo == nil { notice = "Foto lukt niet – is de bril klaar?" }
         do {
             // Reply even without a photo – otherwise Claude waits in vain
             try await bridge.send(.init(id: "photo-\(UUID().uuidString.prefix(8))",
@@ -827,7 +827,7 @@ final class SessionViewModel: ObservableObject {
 
     func dismissAction() {
         phoneActions.dismissConfirmation()
-        transcript.append(TranscriptMessage(role: .system, text: "⛔ Cancelled"))
+        transcript.append(TranscriptMessage(role: .system, text: "⛔ Geannuleerd"))
     }
 
     // MARK: - Memory
@@ -850,10 +850,10 @@ final class SessionViewModel: ObservableObject {
         switch op {
         case "add":
             items.forEach { memory.add($0, notify: false) }
-            transcript.append(TranscriptMessage(role: .system, text: "🧠 Remembered: \(items.joined(separator: ", "))"))
+            transcript.append(TranscriptMessage(role: .system, text: "🧠 Onthouden: \(items.joined(separator: ", "))"))
         case "remove":
             memory.remove(texts: items, notify: false)
-            transcript.append(TranscriptMessage(role: .system, text: "🧠 Forgotten: \(items.joined(separator: ", "))"))
+            transcript.append(TranscriptMessage(role: .system, text: "🧠 Vergeten: \(items.joined(separator: ", "))"))
         default:
             break
         }
@@ -865,7 +865,7 @@ final class SessionViewModel: ObservableObject {
         pendingPermission = request
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
         // Hands-free: read the question aloud, then answer with "yes"/"no"
-        let question = "Claude wants to run \(request.toolName). \(request.description). Allow?"
+        let question = "Claude wil \(request.toolName) uitvoeren. \(request.description). Mag dat?"
         speak(question, audioPath: nil)
     }
 
@@ -873,14 +873,14 @@ final class SessionViewModel: ObservableObject {
         pendingPermission = nil
         do {
             try await bridge.sendPermission(requestId: request.id, allow: allow)
-            transcript.append(TranscriptMessage(role: .system, text: allow ? "✅ \(request.toolName) allowed" : "⛔ \(request.toolName) denied"))
+            transcript.append(TranscriptMessage(role: .system, text: allow ? "✅ \(request.toolName) toegestaan" : "⛔ \(request.toolName) geweigerd"))
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private static let yesWords = ["ja", "jawohl", "jo", "erlauben", "erlaube", "okay", "ok", "klar", "mach", "yes", "gerne", "anrufen", "senden", "los", "yeah", "yep", "sure", "allow", "approve", "go", "call", "send", "please", "sí", "si", "dale", "claro", "listo", "permitir", "permito", "aprobar", "llamar", "enviar", "manda", "mandá", "vale", "adelante", "bueno"]
-    private static let noWords = ["nein", "nö", "ne", "nicht", "ablehnen", "lehne", "stopp", "stop", "no", "abbrechen", "nope", "deny", "reject", "cancel", "never", "nop", "nunca", "cancelar", "cancela", "cancelá", "rechazar", "rechaza", "detente", "basta"]
+    private static let yesWords = ["ja", "oké", "oke", "prima", "toestaan", "stuur", "jawohl", "jo", "erlauben", "erlaube", "okay", "ok", "klar", "mach", "yes", "gerne", "anrufen", "senden", "los", "yeah", "yep", "sure", "allow", "approve", "go", "call", "send", "please", "sí", "si", "dale", "claro", "listo", "permitir", "permito", "aprobar", "llamar", "enviar", "manda", "mandá", "vale", "adelante", "bueno"]
+    private static let noWords = ["nee", "niet", "weiger", "weigeren", "annuleer", "annuleren", "nein", "nö", "ne", "nicht", "ablehnen", "lehne", "stopp", "stop", "no", "abbrechen", "nope", "deny", "reject", "cancel", "never", "nop", "nunca", "cancelar", "cancela", "cancelá", "rechazar", "rechaza", "detente", "basta"]
 
     /// Read "yes"/"no" from a spoken answer (nil = unclear)
     static func interpretYesNo(_ text: String) -> Bool? {

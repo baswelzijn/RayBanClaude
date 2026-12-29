@@ -18,9 +18,9 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView(viewModel: viewModel, rayBanManager: viewModel.rayBanManager, modeManager: viewModel.modeManager)
             }
-            .alert("Pair with PC?", isPresented: pairingBinding) {
-                Button("Pair") { viewModel.confirmPairing() }
-                Button("Cancel", role: .cancel) { viewModel.pendingPairing = nil }
+            .alert("Koppelen met pc?", isPresented: pairingBinding) {
+                Button("Koppelen") { viewModel.confirmPairing() }
+                Button("Annuleren", role: .cancel) { viewModel.pendingPairing = nil }
             } message: {
                 Text(pairingMessage)
             }
@@ -159,7 +159,7 @@ struct ContentView: View {
     private var pairingMessage: String {
         let host = viewModel.pendingPairing?.host ?? ""
         let port = viewModel.pendingPairing.map { String($0.port) } ?? ""
-        return "RayBan Claude will connect to \(host):\(port). Only confirm if you just scanned the QR code in your own dashboard."
+        return "De app verbindt met \(host):\(port). Bevestig alleen als je net de QR-code in je eigen dashboard hebt gescand."
     }
 
     private func hideNoticeLater(_ notice: String?) {
@@ -175,7 +175,7 @@ struct ContentView: View {
         if await viewModel.speechManager.requestAuthorization() {
             await viewModel.connect()
         } else {
-            viewModel.errorMessage = "Microphone/speech recognition not allowed – enable it in iOS Settings"
+            viewModel.errorMessage = "Microfoon of spraakherkenning is niet toegestaan – zet dit aan in de iOS-instellingen"
         }
     }
 
@@ -241,7 +241,7 @@ struct ContentView: View {
             .shadow(color: isActive ? mode.swiftColor.opacity(0.6) : .clear, radius: 8)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Mode \(mode.name)\(isActive ? ", active" : "")")
+        .accessibilityLabel("Stand \(mode.name)\(isActive ? ", actief" : "")")
     }
 
     private var quickActionBar: some View {
@@ -334,7 +334,7 @@ struct ContentView: View {
                     .frame(width: 36, height: 36)
                     .hudPanel(border: .hudLineStrong)
             }
-            .accessibilityLabel("Settings")
+            .accessibilityLabel("Instellingen")
         }
         .foregroundStyle(Color.hudInk)
     }
@@ -346,11 +346,11 @@ struct ContentView: View {
                 .foregroundStyle(Color.hudCyan)
                 .hudGlow()
             VStack(alignment: .leading, spacing: 4) {
-                Text("Pair with your PC")
+                Text("Koppel met je pc")
                     .font(.hudDisplay(14))
                     .textCase(.uppercase)
                     .foregroundStyle(Color.hudInk)
-                Text("Start Claude on the PC, open the dashboard (localhost:18790) and scan the QR code with the iPhone camera.")
+                Text("Start Claude op de pc, open het dashboard (localhost:18790) en scan de QR-code met de iPhone-camera.")
                     .font(.caption)
                     .foregroundStyle(Color.hudMuted)
             }
@@ -396,7 +396,7 @@ struct ContentView: View {
                     .frame(width: 30, height: 30)
                     .hudPanel(border: Color.hudOK.opacity(0.5))
             }
-            .accessibilityLabel("Copy code")
+            .accessibilityLabel("Code kopiëren")
             Button { viewModel.sendCodeToChat(code) } label: {
                 Image(systemName: "arrow.up")
                     .font(.system(size: 14, weight: .bold))
@@ -405,7 +405,7 @@ struct ContentView: View {
                     .background(Color.hudOK, in: RoundedRectangle(cornerRadius: HUDMetrics.radius))
                     .hudGlow(.hudOK)
             }
-            .accessibilityLabel("Send code to Claude")
+            .accessibilityLabel("Code naar Claude sturen")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -435,7 +435,7 @@ struct ContentView: View {
                     .frame(width: 22, height: 22)
                     .hudPanel(border: Color.hudBad.opacity(0.6))
             }
-            .accessibilityLabel("Dismiss message")
+            .accessibilityLabel("Melding sluiten")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -451,8 +451,8 @@ struct ContentView: View {
                 .foregroundStyle(Color.hudCyan)
                 .hudGlow(radius: 4)
                 .accessibilityHidden(true)
-            TextField("Message", text: $textInput,
-                      prompt: Text("Message …").foregroundStyle(Color.hudMuted), axis: .vertical)
+            TextField("Bericht", text: $textInput,
+                      prompt: Text("Bericht …").foregroundStyle(Color.hudMuted), axis: .vertical)
                 .lineLimit(1...4)
                 .textFieldStyle(.plain)
                 .foregroundStyle(Color.hudInk)
@@ -467,7 +467,7 @@ struct ContentView: View {
                         .background(Color.hudCyan, in: RoundedRectangle(cornerRadius: HUDMetrics.radius))
                         .hudGlow()
                 }
-                .accessibilityLabel("Send")
+                .accessibilityLabel("Versturen")
             }
         }
         .padding(.horizontal, 12)
@@ -490,12 +490,12 @@ struct ContentView: View {
             } label: {
                 VStack(spacing: 4) {
                     Image(systemName: "arrow.counterclockwise").font(.system(size: 18, weight: .medium))
-                    Text("New").font(.hudMono(10, weight: .semibold)).textCase(.uppercase).tracking(1)
+                    Text("Nieuw").font(.hudMono(10, weight: .semibold)).textCase(.uppercase).tracking(1)
                 }
                 .foregroundStyle(Color.hudMuted)
                 .frame(maxWidth: .infinity)
             }
-            .accessibilityLabel("Reset conversation")
+            .accessibilityLabel("Nieuw gesprek")
 
             micButton
 
@@ -516,7 +516,7 @@ struct ContentView: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .accessibilityLabel("Switch camera, currently \(viewModel.activeFrameSource.rawValue)")
+            .accessibilityLabel("Wissel camera, nu \(viewModel.activeFrameSource.rawValue)")
         }
         .padding(.horizontal, 24)
         // Room for the reactor rings around the microphone button
@@ -636,11 +636,11 @@ struct ContentView: View {
 
     private var micAccessibilityLabel: String {
         switch viewModel.state {
-        case .listening: return "Stop listening"
-        case .speaking: return "Interrupt speech"
-        case .disconnected: return "Connect"
-        case .standby: return "Speak – or just say \"Hey Claude\""
-        default: return "Speak"
+        case .listening: return "Stop met luisteren"
+        case .speaking: return "Onderbreek Claude"
+        case .disconnected: return "Verbinden"
+        case .standby: return "Praat – of zeg \"Bas\""
+        default: return "Praat"
         }
     }
 
@@ -662,7 +662,7 @@ struct ContentView: View {
 
     private var routeLabel: String {
         switch viewModel.route {
-        case .pc: return viewModel.viaTailscale ? "PC · away" : "PC"
+        case .pc: return viewModel.viaTailscale ? "PC · Tailscale" : "PC"
         case .direct: return "Direct"
         case .none: return "Offline"
         }
@@ -670,9 +670,9 @@ struct ContentView: View {
 
     private var routeAccessibility: String {
         switch viewModel.route {
-        case .pc: return viewModel.viaTailscale ? "Connected to the PC via Tailscale while away" : "Connected to the PC"
-        case .direct: return "No PC, connected directly to Claude"
-        case .none: return "Not connected"
+        case .pc: return viewModel.viaTailscale ? "Verbonden met de pc via Tailscale" : "Verbonden met de pc"
+        case .direct: return "Zonder pc, direct met Claude"
+        case .none: return "Niet verbonden"
         }
     }
 
@@ -699,7 +699,7 @@ struct PermissionCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Claude wants to run \(request.toolName)", systemImage: "lock.shield.fill")
+            Label("Claude wil dit uitvoeren: \(request.toolName)", systemImage: "lock.shield.fill")
                 .font(.hudDisplay(13))
                 .textCase(.uppercase)
                 .foregroundStyle(Color.hudGold)
@@ -719,15 +719,15 @@ struct PermissionCard: View {
             }
             HStack {
                 Button(role: .destructive) { answer(false) } label: {
-                    Label("Deny", systemImage: "xmark").frame(maxWidth: .infinity)
+                    Label("Weigeren", systemImage: "xmark").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(HUDButtonStyle(color: .hudBad))
                 Button { answer(true) } label: {
-                    Label("Allow", systemImage: "checkmark").frame(maxWidth: .infinity)
+                    Label("Toestaan", systemImage: "checkmark").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(HUDButtonStyle(color: .hudOK, filled: true))
             }
-            Text("Or just say \"Yes\" or \"No\".").font(.hudMono(10)).foregroundStyle(Color.hudMuted)
+            Text("Of zeg \"Ja\" of \"Nee\".").font(.hudMono(10)).foregroundStyle(Color.hudMuted)
         }
         .padding(14)
         .hudPanel(border: Color.hudGold.opacity(0.7), glow: Color.hudGold.opacity(0.3), accent: .hudGold, tint: .hudGold)
@@ -798,16 +798,16 @@ struct RayBanLayer: View {
                 VStack(spacing: 18) {
                     lens
                     if status == .standby && isConnected {
-                        HUDLabel("Camera off")
-                        Text("The glasses only take a photo on demand – when you show or ask something (\"What is that?\").")
+                        HUDLabel("Camera uit")
+                        Text("De bril maakt alleen een foto als je iets laat zien of vraagt (\"Wat is dat?\").")
                             .font(.subheadline)
                             .foregroundStyle(Color.hudMuted)
                             .multilineTextAlignment(.center)
                     } else if status.isConnected {
                         ProgressView().tint(.hudCyan)
-                        HUDLabel("Receiving image from the glasses …")
+                        HUDLabel("Beeld van de bril ontvangen …")
                     } else {
-                        Text(isConnected ? status.label : "Connect to the PC first")
+                        Text(isConnected ? status.label : "Verbind eerst met de pc")
                             .font(.hudMono(13))
                             .foregroundStyle(Color.hudMuted)
                             .multilineTextAlignment(.center)
@@ -850,7 +850,7 @@ struct BatteryBadge: View {
             Text("\(battery) %")
                 .font(.hudMono(11, weight: .medium))
                 .foregroundStyle(battery < 15 ? Color.hudBad : Color.hudInk)
-                .accessibilityLabel("Glasses battery \(battery) percent")
+                .accessibilityLabel("Batterij bril \(battery) procent")
         }
     }
 }
@@ -902,7 +902,7 @@ struct TimersBar: View {
                         .hudPanel(border: Color.hudGold.opacity(0.7), glow: Color.hudGold.opacity(0.25), tint: .hudGold)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(timer.isAlarm ? "Alarm" : "Timer") \(timer.label), tap to delete")
+                    .accessibilityLabel("\(timer.isAlarm ? "Wekker" : "Timer") \(timer.label), tik om te wissen")
                 }
             }
             .padding(.horizontal, 16)
@@ -952,11 +952,11 @@ struct ActionConfirmationCard: View {
                 .buttonStyle(HUDButtonStyle(color: .hudOK, filled: true))
             }
             Button(role: .cancel, action: onCancel) {
-                Text("Cancel").frame(maxWidth: .infinity)
+                Text("Annuleren").frame(maxWidth: .infinity)
             }
             .buttonStyle(HUDButtonStyle(color: .hudMuted))
             if confirmation.options.count == 1 {
-                Text("Or just say \"Yes\" or \"No\".").font(.hudMono(10)).foregroundStyle(Color.hudMuted)
+                Text("Of zeg \"Ja\" of \"Nee\".").font(.hudMono(10)).foregroundStyle(Color.hudMuted)
             }
         }
         .padding(14)

@@ -13,9 +13,9 @@ enum ConnectionMode: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .channel: return "PC: Claude Code (free)"
-        case .gateway: return "PC: Gateway (API-Key)"
-        case .direct: return "No PC (API key)"
+        case .channel: return "Pc: Claude Code (abonnement)"
+        case .gateway: return "Pc: Gateway (API-sleutel)"
+        case .direct: return "Zonder pc (API-sleutel)"
         }
     }
 

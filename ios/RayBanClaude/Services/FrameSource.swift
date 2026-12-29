@@ -10,7 +10,7 @@ enum FrameSourceType: String, CaseIterable, Identifiable {
     var shortLabel: String {
         switch self {
         case .iPhone: return "iPhone"
-        case .rayBan: return "Glasses"
+        case .rayBan: return "Bril"
         }
     }
 
@@ -55,10 +55,10 @@ enum FrameSourceStatus: Equatable {
 
     var label: String {
         switch self {
-        case .disconnected: return "Disconnected"
-        case .connecting: return "Connecting …"
-        case .connected: return "Connected"
-        case .standby: return "Ready – camera only on demand"
+        case .disconnected: return "Niet verbonden"
+        case .connecting: return "Verbinden …"
+        case .connected: return "Verbonden"
+        case .standby: return "Klaar – camera alleen op verzoek"
         case .error(let msg): return msg
         }
     }

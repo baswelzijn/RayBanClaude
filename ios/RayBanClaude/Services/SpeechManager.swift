@@ -528,7 +528,7 @@ enum SpeechError: LocalizedError {
         case .recognizerUnavailable(let code):
             return "Speech recognition for \(code) is not available – check the language in Settings"
         case .inputNotReady:
-            return "Microphone not ready yet – please tap again"
+            return "Microfoon nog niet klaar – tik opnieuw"
         }
     }
 }

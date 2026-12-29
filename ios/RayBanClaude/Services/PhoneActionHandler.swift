@@ -116,16 +116,16 @@ final class PhoneActionHandler: NSObject, ObservableObject {
         case .cancel_timer:
             return await cancelTimers(matching: action.label)
         case .call:
-            return await prepareContactAction(action, kind: .call, verb: "Call")
+            return await prepareContactAction(action, kind: .call, verb: "Bel")
         case .message:
             guard let text = action.text, !text.isEmpty else { return ActionResult(ok: false, message: "Message text missing") }
-            return await prepareContactAction(action, kind: .message(text: text), verb: "Message")
+            return await prepareContactAction(action, kind: .message(text: text), verb: "Bericht aan")
         case .navigate:
             guard let destination = action.destination, !destination.isEmpty else {
                 return ActionResult(ok: false, message: "Destination missing")
             }
-            confirmation = ActionConfirmation(kind: .navigate, title: "Start route to “\(destination)”?",
-                                              options: [.init(label: "Start route", value: destination)])
+            confirmation = ActionConfirmation(kind: .navigate, title: "Route starten naar “\(destination)”?",
+                                              options: [.init(label: "Route starten", value: destination)])
             return ActionResult(ok: true, message: "Confirmation shown on the iPhone: route to \(destination)")
         case .reminder:
             guard let text = action.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else {
@@ -244,7 +244,7 @@ final class PhoneActionHandler: NSObject, ObservableObject {
         if allowed {
             let content = UNMutableNotificationContent()
             content.title = isAlarm ? "⏰ \(label)" : "⏱ \(label)"
-            content.body = isAlarm ? "It is \(Self.timeFormatter.string(from: fireDate))." : "The timer has expired."
+            content.body = isAlarm ? "Het is \(Self.timeFormatter.string(from: fireDate))." : "De timer is afgelopen."
             content.sound = .default
             content.interruptionLevel = .timeSensitive
             do {
