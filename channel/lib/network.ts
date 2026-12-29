@@ -47,6 +47,15 @@ export function findTailscaleIp(ips: readonly LanIp[] = listLanIps()): string | 
   return (byName ?? ips.find(ip => CGNAT_100.test(ip.address)))?.address
 }
 
+const MAPPED_IPV4 = '::ffff:'
+
+/** Encrypted path only: this PC itself or a device from the Tailscale network. */
+export function isEncryptedPeer(remoteIp: string): boolean {
+  if (LOOPBACK.has(remoteIp)) return true
+  const ip = remoteIp.startsWith(MAPPED_IPV4) ? remoteIp.slice(MAPPED_IPV4.length) : remoteIp
+  return CGNAT_100.test(ip)
+}
+
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const IPV6_LOOPBACK = '::1'

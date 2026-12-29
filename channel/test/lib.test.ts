@@ -9,7 +9,7 @@ import { join } from 'path'
 import { HISTORY_DAYS, MAX_MEMORY_ITEM_CHARS, MAX_MEMORY_ITEMS, MS_PER_DAY } from '../lib/constants.ts'
 import { appendHistory, dayStamp, pruneHistory, readHistory } from '../lib/history.ts'
 import { addFact, cleanMemoryItems, forgetFact, memoryBlock, queueMemory, takeQueuedMemory } from '../lib/memory.ts'
-import { findTailscaleIp } from '../lib/network.ts'
+import { findTailscaleIp, isEncryptedPeer } from '../lib/network.ts'
 import type { LanIp } from '../lib/network.ts'
 
 const lan = (address: string, iface: string): LanIp => ({ address, iface, rank: 0 })
@@ -89,5 +89,14 @@ describe('Queued facts (Claude app → glasses)', () => {
     queueMemory(file, 'Lives in Hamburg')
     expect(takeQueuedMemory(file)).toEqual(['likes jazz', 'Lives in Hamburg']) // newest spelling wins
     expect(takeQueuedMemory(file)).toEqual([])
+  })
+})
+
+describe('Encrypted connections only', () => {
+  test('this PC and Tailscale devices are allowed', () => {
+    for (const ip of ['127.0.0.1', '::1', '100.64.0.1', '100.127.9.9', '::ffff:100.101.102.103']) expect(isEncryptedPeer(ip)).toBe(true)
+  })
+  test('plain Wi-Fi and internet addresses are refused', () => {
+    for (const ip of ['192.168.1.20', '10.0.0.4', '172.16.0.2', '100.63.0.1', '100.128.0.1', '8.8.8.8', '::ffff:192.168.1.20', 'unknown']) expect(isEncryptedPeer(ip)).toBe(false)
   })
 })

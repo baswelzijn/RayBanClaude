@@ -115,7 +115,7 @@ async function init() {
   $('version').textContent = 'v' + local.version
 
   const select = $('ip-select')
-  const ips = local.ips.length ? local.ips : [{ address: 'localhost', iface: 'no network found' }]
+  const ips = local.ips.length ? local.ips : [{ address: 'localhost', iface: 'Tailscale not running – start it and reload this page' }]
   ips.forEach(ip => {
     const opt = document.createElement('option')
     opt.value = ip.address

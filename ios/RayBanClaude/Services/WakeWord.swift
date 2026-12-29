@@ -17,6 +17,7 @@ enum WakeWord {
         ["hey", "claude"], ["hey", "cloud"], ["hey", "claud"], ["hey", "klaud"], ["hey", "clod"], ["hey", "klod"],
         ["hey", "claudi"], ["hey", "klaudi"],
         ["oye", "claude"], ["oye", "claud"], ["oye", "clod"], ["oye", "claudi"], ["ey", "claude"], ["ei", "claude"], ["hola", "claude"],
+        ["hee", "claude"], ["hee", "cloud"], ["hoi", "claude"], ["hoi", "cloud"], ["hallo", "cloud"],
         ["hi", "claude"], ["hallo", "claude"], ["hello", "claude"], ["ok", "claude"], ["okay", "claude"], ["he", "claude"], ["hei", "claude"],
         ["claudi"], ["klaudi"], ["claudie"], ["klaudie"], ["clodi"], ["glaudi"],
     ]

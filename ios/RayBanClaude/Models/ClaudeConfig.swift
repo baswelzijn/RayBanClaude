@@ -64,6 +64,7 @@ struct ClaudeConfig: Codable, Equatable {
 
     static let defaultPort = 18790
     static let supportedLanguages: [(code: String, name: String)] = [
+        ("nl-NL", "Nederlands"), ("nl-BE", "Nederlands (België)"),
         ("de-DE", "Deutsch"), ("de-AT", "Deutsch (Österreich)"), ("de-CH", "Deutsch (Schweiz)"),
         ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("fr-FR", "French"),
         ("es-MX", "Spanish (Mexico)"), ("es-US", "Spanish (US)"), ("es-ES", "Spanish (Spain)"),("it-IT", "Italian"), ("tr-TR", "Turkish"), ("pl-PL", "Polish"),
@@ -89,13 +90,21 @@ struct ClaudeConfig: Codable, Equatable {
 
     private func url(scheme: String, path: String) -> URL? {
         let host = gatewayHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !host.isEmpty, (1...65535).contains(gatewayPort) else { return nil }
+        // Only the encrypted Tailscale network: over plain Wi-Fi, photos and the token would be readable
+        guard Self.isTailscaleHost(host), (1...65535).contains(gatewayPort) else { return nil }
         var comps = URLComponents()
         comps.scheme = scheme
         comps.host = host
         comps.port = gatewayPort
         comps.path = path
         return comps.url
+    }
+
+    /// IPv4 address in Tailscale's range 100.64.0.0/10
+    static func isTailscaleHost(_ host: String) -> Bool {
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false).map { UInt8($0) }
+        guard parts.count == 4, !parts.contains(nil), let first = parts[0], let second = parts[1] else { return false }
+        return first == 100 && (64...127).contains(second)
     }
 
     var baseURL: URL? { url(scheme: "http", path: "") }

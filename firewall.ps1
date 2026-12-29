@@ -23,10 +23,8 @@ try {
         Write-Host "  ✓ RayBan Claude firewall rules removed" -ForegroundColor Green
         exit 0
     }
-    if (-not (Test-Rule $Lan)) {
-        New-NetFirewallRule -DisplayName $Lan -Direction Inbound -Protocol TCP -LocalPort $Port -Profile Private -Action Allow | Out-Null
-    }
-    Write-Host "  ✓ Home Wi-Fi: port $Port open on the private network" -ForegroundColor Green
+    # Encrypted only: no rule for the home Wi-Fi, and an earlier one is removed
+    if (Test-Rule $Lan) { Remove-NetFirewallRule -DisplayName $Lan }
     if (Get-NetAdapter -Name 'Tailscale' -ErrorAction SilentlyContinue) {
         if (-not (Test-Rule $Tailnet)) {
             New-NetFirewallRule -DisplayName $Tailnet -Direction Inbound -Protocol TCP -LocalPort $Port `

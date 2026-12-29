@@ -82,12 +82,12 @@ final class ClaudeBridge: NSObject, ObservableObject {
     /// Settings with the address currently in use
     private var activeConfig: ClaudeConfig { config.using(host: activeHost) }
 
-    /// Order of addresses: at home Wi-Fi first, then Tailscale; on mobile data only Tailscale.
+    /// Only encrypted Tailscale addresses – at home and on the go.
     private var candidateHosts: [String] {
-        let lan = config.gatewayHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        let remote = config.remoteHost.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard config.hasRemoteHost else { return [lan] }
-        return onLocalNetwork ? [lan, remote] : [remote]
+        let hosts = [config.gatewayHost, config.remoteHost].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let encrypted = hosts.filter { ClaudeConfig.isTailscaleHost($0) }
+        // Never empty: an unusable address ends in the "address missing" message, not in a connection
+        return encrypted.isEmpty ? [hosts[0]] : encrypted
     }
 
     /// Network changed (Wi-Fi ↔ mobile data, Tailscale on): retry a connection that was given up.
@@ -151,7 +151,7 @@ final class ClaudeBridge: NSObject, ObservableObject {
         if hostQueue.isEmpty { hostQueue = candidateHosts }
         activeHost = hostQueue.removeFirst()
         guard let wsURL = activeConfig.wsURL else {
-            state = .failed("PC address missing – scan the QR code in the dashboard")
+            state = .failed("No encrypted (Tailscale) PC address – scan the QR code in the dashboard")
             return
         }
         guard !config.channelToken.isEmpty else {
@@ -530,7 +530,7 @@ enum BridgeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConnected: return "Not connected to the PC"
-        case .notConfigured: return "PC address missing – scan the QR code in the dashboard"
+        case .notConfigured: return "No encrypted (Tailscale) PC address – scan the QR code in the dashboard"
         case .http(401): return "Wrong token – rescan the QR code in the dashboard"
         case .http(429): return "Too many failed attempts – wait 15 minutes"
         case .http(503): return "Claude is currently overloaded – try again in a moment"

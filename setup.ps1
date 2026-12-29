@@ -97,7 +97,7 @@ try {
     if (-not $Unattended) {
         Write-Step "Windows firewall"
         $hasTailscale = [bool](Get-NetAdapter -Name 'Tailscale' -ErrorAction SilentlyContinue)
-        $missing = (-not (Test-Rule 'RayBan Claude')) -or ($hasTailscale -and -not (Test-Rule 'RayBan Claude (Tailscale)'))
+        $missing = $hasTailscale -and -not (Test-Rule 'RayBan Claude (Tailscale)')
         if (-not $missing) {
             Write-Ok "Firewall rules in place"
         } else {

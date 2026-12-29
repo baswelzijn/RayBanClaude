@@ -26,7 +26,7 @@ import type { Server as BunServer, ServerWebSocket } from 'bun'
 import { renderSVG } from 'uqr'
 import * as C from './lib/constants.ts'
 import * as RX from './lib/patterns.ts'
-import { findTailscaleIp, listLanIps, isLocalRequest } from './lib/network.ts'
+import { findTailscaleIp, isEncryptedPeer, listLanIps, isLocalRequest } from './lib/network.ts'
 import {
   addFact, cleanMemoryItems, forgetFact, loadMemoryFile, MEMORY_TOOLS, memoryBlock, memoryKey, saveMemoryFile, takeQueuedMemory,
 } from './lib/memory.ts'
@@ -393,7 +393,7 @@ const INSTRUCTIONS = [
   '',
   'ANSWERS:',
   '- Reply ONLY via the reply tool and pass the message_id as reply_to – your normal transcript output never reaches the phone.',
-  '- Answer in the language the user speaks (usually German). The answer is read aloud: 1–3 short sentences,',
+  '- Answer in the language the user speaks (usually Dutch). The answer is read aloud: 1–3 short sentences,',
   '  no Markdown, no lists, no emojis, unless the user asks for detail.',
   '- Before risky actions (sending messages or emails, purchases, deleting) ask the user via reply and wait for a yes.',
   '',
@@ -890,7 +890,7 @@ const ROUTES: Readonly<Record<string, Route>> = {
   'GET /api/local': {
     access: 'local',
     handle: () => json({
-      token: CHANNEL_TOKEN, port: PORT, ips: listLanIps(), tailscale: findTailscaleIp() ?? null,
+      token: CHANNEL_TOKEN, port: PORT, ips: listLanIps().filter(ip => isEncryptedPeer(ip.address)), tailscale: findTailscaleIp() ?? null,
       platform: PLATFORM, version: C.VERSION, imessage: IS_MAC,
     }),
   },
@@ -917,6 +917,9 @@ const FILE_ROUTE: Route = { access: 'token', handle: handleFile }
 async function handle(req: Request, server: BunServer<WsData>): Promise<Response | undefined> {
   const url = new URL(req.url)
   const ctx: Ctx = { req, url, server, ip: server.requestIP(req)?.address ?? 'unknown' }
+
+  // Plain Wi-Fi is refused: without Tailscale, photos and the token would be readable
+  if (!isEncryptedPeer(ctx.ip)) return fail(C.HTTP_FORBIDDEN, 'Only reachable via Tailscale (encrypted)')
 
   // WebSocket (app) – token in the Authorization header
   if (url.pathname === '/ws') {
